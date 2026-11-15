@@ -5,28 +5,219 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Reve's Puzzle (4-Peg Tower of Hanoi)</title>
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f9; margin: 0; padding: 20px; }
-    h1 { color: #333; margin-bottom: 5px; }
-    p { color: #555; margin-top: 0; }
-    .controls { margin: 15px 0; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
-    button, select { padding: 8px 14px; font-size: 15px; cursor: pointer; border-radius: 5px; border: 1px solid #ccc; background: #fff; }
-    button:hover:not(:disabled) { background: #e9ecef; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    #autoBtn { background: #2a9d8f; color: white; border: none; font-weight: bold; }
-    #autoBtn:hover:not(:disabled) { background: #21867a; }
-    .stats { display: flex; justify-content: center; gap: 20px; font-size: 16px; font-weight: bold; margin: 10px 0; color: #222; }
-    .game-board { display: flex; justify-content: space-around; align-items: flex-end; height: 260px; max-width: 720px; margin: 25px auto; border-bottom: 8px solid #444; padding: 0 10px; }
-    .peg { width: 22%; height: 220px; position: relative; display: flex; flex-direction: column-reverse; align-items: center; cursor: pointer; }
-    .peg::before { content: ''; position: absolute; width: 8px; height: 100%; background: #666; z-index: 0; border-radius: 4px 4px 0 0; }
-    .peg.selected { background: rgba(0, 123, 255, 0.12); border-radius: 8px; }
-    .disk { height: 24px; border-radius: 12px; z-index: 1; margin-bottom: 2px; transition: 0.2s; color: white; font-size: 12px; line-height: 24px; font-weight: bold; }
-    #status { font-size: 18px; font-weight: bold; color: #2e7d32; margin-top: 15px; min-height: 24px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      color: #f0f4ff;
+      line-height: 1.6;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Galaxy Canvas */
+    #galaxyCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    h1 {
+      color: #ffffff;
+      margin-bottom: 5px;
+      text-shadow: 0 0 15px rgba(138, 180, 248, 0.8);
+      letter-spacing: 1px;
+    }
+    p.subtitle { color: #b8c7e0; margin-top: 0; }
+
+    .controls {
+      margin: 15px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button, select, input {
+      padding: 8px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      backdrop-filter: blur(5px);
+    }
+    select option { background: #141928; color: #fff; }
+    button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.25); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #autoBtn {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: white;
+      border: none;
+      font-weight: bold;
+      box-shadow: 0 0 12px rgba(0, 198, 255, 0.5);
+    }
+    #autoBtn:hover:not(:disabled) {
+      box-shadow: 0 0 18px rgba(0, 198, 255, 0.8);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-size: 16px;
+      font-weight: bold;
+      margin: 12px 0;
+      color: #a5d8ff;
+    }
+
+    .game-board {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      height: 260px;
+      max-width: 720px;
+      margin: 25px auto;
+      border-bottom: 6px solid #4cc9f0;
+      box-shadow: 0 6px 15px -6px rgba(76, 201, 240, 0.6);
+      padding: 0 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px 12px 0 0;
+    }
+    .peg {
+      width: 22%;
+      height: 220px;
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      cursor: pointer;
+    }
+    .peg::before {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 100%;
+      background: linear-gradient(to top, #4cc9f0, #b5179e);
+      z-index: 0;
+      border-radius: 4px 4px 0 0;
+      box-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+    }
+    .peg.selected {
+      background: rgba(76, 201, 240, 0.15);
+      border-radius: 8px;
+    }
+    .disk {
+      height: 24px;
+      border-radius: 12px;
+      z-index: 1;
+      margin-bottom: 3px;
+      transition: 0.2s;
+      color: white;
+      font-size: 12px;
+      line-height: 24px;
+      font-weight: bold;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    #status {
+      font-size: 18px;
+      font-weight: bold;
+      color: #4ade80;
+      margin-top: 15px;
+      min-height: 24px;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+    }
+
+    /* Glassmorphism Info Sections */
+    .info-container {
+      max-width: 800px;
+      margin: 40px auto 20px;
+      text-align: left;
+      display: grid;
+      gap: 22px;
+    }
+    .card {
+      background: rgba(20, 26, 46, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 22px 26px;
+      border-radius: 14px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #4cc9f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 8px;
+      font-size: 20px;
+    }
+    .formula-box {
+      background: rgba(0, 0, 0, 0.4);
+      border-left: 4px solid #f72585;
+      padding: 12px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      margin: 12px 0;
+      overflow-x: auto;
+      font-weight: bold;
+      color: #ffd166;
+    }
+    .calc-box {
+      background: rgba(76, 201, 240, 0.1);
+      border: 1px solid rgba(76, 201, 240, 0.25);
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+    .calc-box input {
+      width: 75px;
+      cursor: text;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    #calcResult { margin-top: 10px; font-weight: bold; color: #90e0ef; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px;
+      text-align: center;
+    }
+    th { background: rgba(255, 255, 255, 0.08); color: #4cc9f0; }
+
+    footer {
+      margin-top: 40px;
+      padding: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      color: #b8c7e0;
+      font-size: 15px;
+    }
+    footer strong {
+      color: #4cc9f0;
+      text-shadow: 0 0 8px rgba(76, 201, 240, 0.5);
+    }
   </style>
 </head>
 <body>
 
+  <canvas id="galaxyCanvas"></canvas>
+
   <h1>Reve's Puzzle (4 Pegs)</h1>
-  <p>Saari disks ko Peg 1 se Peg 4 par le jayein. Chhoti disk hamesha badi ke upar rahegi.</p>
+  <p class="subtitle">Saari disks ko Peg 1 se Peg 4 par le jayein. Chhoti disk hamesha badi ke upar rahegi.</p>
 
   <div class="controls">
     <label for="diskCount">Disks: </label>
@@ -56,170 +247,68 @@
 
   <div id="status"></div>
 
+  <!-- History & Mathematics Sections -->
+  <div class="info-container">
+    <div class="card">
+      <h2>History of Reve's Puzzle</h2>
+      <p><strong>Reve's Puzzle</strong> ko mashhoor English mathematician aur puzzle creator <strong>Henry Ernest Dudeney</strong> ne <strong>1907</strong> mein apni kitaab <em>"The Canterbury Puzzles"</em> mein pesh kiya tha.</p>
+      <p>Is kahani mein, Canterbury ke pilgrims mein se ek character <strong>"The Reve"</strong> (Reeve) baaki yatriyon ko ek paheli deta hai: 4 stools (pegs) par rakhi alag-alag size ki cheeses (disks) ko ek stool se chauthe stool par shift karna hai, bina kisi badi cheese ko chhoti cheese ke upar rakhe.</p>
+      <p>Yeh classic 3-peg <strong>Tower of Hanoi</strong> (jo 1883 mein Édouard Lucas ne banaya tha) ka 4-peg extension hai. 100 saal se zyada waqt tak iska optimal formula sirf ek conjecture (anuman) raha, jise aakhirkar <strong>2014 mein Thierry Bousch</strong> ne mathematically prove kiya.</p>
+    </div>
+
+    <div class="card">
+      <h2>Mathematical Calculation (Frame–Stewart Algorithm)</h2>
+      <p>Jahan 3 pegs wale Tower of Hanoi mein minimum moves ka formula simple hota hai (<strong>2<sup>n</sup> - 1</strong>), wahin 4 pegs wale Reve's Puzzle mein kam moves lagte hain kyunki ek extra peg madad ke liye mil jata hai.</p>
+      <p>Ise solve karne ke liye <strong>Frame–Stewart Algorithm</strong> (1941) ka istemal hota hai:</p>
+      <div class="formula-box">
+        T(n, 4) = min<sub>1 &le; k &lt; n</sub> [ 2 &middot; T(k, 4) + 2<sup>n - k</sup> - 1 ]
+      </div>
+      <ul>
+        <li><strong>Step 1:</strong> Upar ki <em>k</em> disks ko 4 pegs ka use karke ek helper peg par rakhein (<code>T(k, 4)</code> moves).</li>
+        <li><strong>Step 2:</strong> Baaki bachi <em>n - k</em> badi disks ko 3 pegs ka use karke target peg par le jayein (<code>2<sup>n-k</sup> - 1</code> moves).</li>
+        <li><strong>Step 3:</strong> Helper peg par rakhi <em>k</em> disks ko wapas target peg par rakhein (<code>T(k, 4)</code> moves).</li>
+      </ul>
+
+      <div class="calc-box">
+        <strong>Interactive Minimum Moves Calculator:</strong><br><br>
+        <label for="calcN">Disks ki sankhya (n) dalein (1 - 20): </label>
+        <input type="number" id="calcN" value="8" min="1" max="20" oninput="calculateFormula()">
+        <div id="calcResult"></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Disks (n)</th>
+            <th>3-Peg Tower of Hanoi (2<sup>n</sup> - 1)</th>
+            <th>4-Peg Reve's Puzzle (Min Moves)</th>
+            <th>Best Split (k)</th>
+          </tr>
+        </thead>
+        <tbody id="refTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Made by <strong>Samarth Ayushman Singh</strong>
+  </footer>
+
   <script>
-    let pegs = [[], [], [], []];
-    let selectedPeg = null;
-    let moves = 0;
-    let totalDisks = 4;
-    let timerInterval = null;
-    let seconds = 0;
-    let isAutoSolving = false;
-    let autoTimeouts = [];
-    const colors = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#6d597a', '#b56576', '#e76f51'];
+    /* Galaxy Animation */
+    const canvas = document.getElementById('galaxyCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let shootingStar = null;
 
-    function getMinMoves4(n) {
-      if (n === 0) return 0;
-      if (n === 1) return 1;
-      let min = Infinity;
-      for (let k = 1; k < n; k++) {
-        let val = 2 * getMinMoves4(k) + Math.pow(2, n - k) - 1;
-        if (val < min) min = val;
-      }
-      return min;
-    }
-
-    function initGame() {
-      autoTimeouts.forEach(t => clearTimeout(t));
-      autoTimeouts = [];
-      isAutoSolving = false;
-      clearInterval(timerInterval);
-      timerInterval = null;
-      seconds = 0;
-      document.getElementById('timer').innerText = '00:00';
-      document.getElementById('autoBtn').disabled = false;
-
-      totalDisks = parseInt(document.getElementById('diskCount').value);
-      pegs = [[], [], [], []];
-      selectedPeg = null;
-      moves = 0;
-      document.getElementById('moves').innerText = moves;
-      document.getElementById('minMoves').innerText = getMinMoves4(totalDisks);
-      document.getElementById('status').innerText = '';
-
-      for (let i = totalDisks; i >= 1; i--) {
-        pegs.at(0).push(i);
-      }
-      render();
-    }
-
-    function startTimer() {
-      if (timerInterval) return;
-      timerInterval = setInterval(() => {
-        seconds++;
-        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const secs = String(seconds % 60).padStart(2, '0');
-        document.getElementById('timer').innerText = `${mins}:${secs}`;
-      }, 1000);
-    }
-
-    function selectPeg(index) {
-      if (isAutoSolving) return;
-      if (selectedPeg === null) {
-        if (pegs.at(index).length > 0) {
-          selectedPeg = index;
-        }
-      } else {
-        if (selectedPeg !== index) {
-          moveDisk(selectedPeg, index);
-        }
-        selectedPeg = null;
-      }
-      render();
-    }
-
-    function moveDisk(from, to) {
-      const fromPeg = pegs.at(from);
-      const toPeg = pegs.at(to);
-      const disk = fromPeg.at(-1);
-      const topDest = toPeg.at(-1);
-      if (disk !== undefined && (!topDest || disk < topDest)) {
-        if (!isAutoSolving) startTimer();
-        fromPeg.pop();
-        toPeg.push(disk);
-        moves++;
-        document.getElementById('moves').innerText = moves;
-        checkWin();
-      }
-    }
-
-    function checkWin() {
-      if (pegs.at(3).length === totalDisks) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        const finalTime = document.getElementById('timer').innerText;
-        if (isAutoSolving) {
-          document.getElementById('status').innerText = `Auto-Solve complete! Total moves: ${moves}`;
-        } else {
-          document.getElementById('status').innerText = `Badhai ho! Aapne ${moves} moves aur ${finalTime} time mein puzzle solve kar liya!`;
-        }
-      }
-    }
-
-    function solve3(n, from, to, aux, steps) {
-      if (n === 0) return;
-      solve3(n - 1, from, aux, to, steps);
-      steps.push([from, to]);
-      solve3(n - 1, aux, to, from, steps);
-    }
-
-    function solve4(n, from, to, aux1, aux2, steps) {
-      if (n === 0) return;
-      if (n === 1) {
-        steps.push([from, to]);
-        return;
-      }
-      let bestK = 1;
-      let min = Infinity;
-      for (let k = 1; k < n; k++) {
-        let val = 2 * getMinMoves4(k) + Math.pow(2, n - k) - 1;
-        if (val < min) {
-          min = val;
-          bestK = k;
-        }
-      }
-      solve4(bestK, from, aux1, aux2, to, steps);
-      solve3(n - bestK, from, to, aux2, steps);
-      solve4(bestK, aux1, to, from, aux2, steps);
-    }
-
-    function startAutoSolve() {
-      initGame();
-      isAutoSolving = true;
-      document.getElementById('autoBtn').disabled = true;
-      document.getElementById('status').innerText = 'Auto-Solving chal raha hai...';
-
-      let steps = [];
-      solve4(totalDisks, 0, 3, 1, 2, steps);
-
-      steps.forEach((step, idx) => {
-        const t = setTimeout(() => {
-          moveDisk(step.at(0), step.at(1));
-          render();
-          if (idx === steps.length - 1) {
-            isAutoSolving = false;
-          }
-        }, (idx + 1) * 450);
-        autoTimeouts.push(t);
-      });
-    }
-
-    function render() {
-      for (let i = 0; i < 4; i++) {
-        const pegEl = document.getElementById(`peg-${i}`);
-        pegEl.innerHTML = '';
-        pegEl.className = 'peg' + (selectedPeg === i ? ' selected' : '');
-        pegs.at(i).forEach(disk => {
-          const diskEl = document.createElement('div');
-          diskEl.className = 'disk';
-          diskEl.style.width = `${28 + disk * 16}px`;
-          diskEl.style.backgroundColor = colors.at((disk - 1) % colors.length);
-          diskEl.innerText = disk;
-          pegEl.appendChild(diskEl);
-        });
-      }
-    }
-
-    initGame();
-  </script>
-</body>
-</html>
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = [];
+      for (let i = 0; i < 180; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.6 + 0.3,
+          alpha: Math.random(),
+          speed: (Math.random() * 0.02) + 0.005,
