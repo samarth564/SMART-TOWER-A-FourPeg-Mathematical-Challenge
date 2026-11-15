@@ -6,15 +6,21 @@
   <title>Reve's Puzzle (4-Peg Tower of Hanoi)</title>
   <style>
     body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f9; margin: 0; padding: 20px; }
-    h1 { color: #333; }
-    .controls { margin: 15px 0; }
-    button, select { padding: 8px 15px; font-size: 16px; cursor: pointer; margin: 0 5px; }
-    .game-board { display: flex; justify-content: space-around; align-items: flex-end; height: 260px; max-width: 700px; margin: 30px auto; border-bottom: 8px solid #444; padding: 0 10px; }
+    h1 { color: #333; margin-bottom: 5px; }
+    p { color: #555; margin-top: 0; }
+    .controls { margin: 15px 0; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
+    button, select { padding: 8px 14px; font-size: 15px; cursor: pointer; border-radius: 5px; border: 1px solid #ccc; background: #fff; }
+    button:hover:not(:disabled) { background: #e9ecef; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #autoBtn { background: #2a9d8f; color: white; border: none; font-weight: bold; }
+    #autoBtn:hover:not(:disabled) { background: #21867a; }
+    .stats { display: flex; justify-content: center; gap: 20px; font-size: 16px; font-weight: bold; margin: 10px 0; color: #222; }
+    .game-board { display: flex; justify-content: space-around; align-items: flex-end; height: 260px; max-width: 720px; margin: 25px auto; border-bottom: 8px solid #444; padding: 0 10px; }
     .peg { width: 22%; height: 220px; position: relative; display: flex; flex-direction: column-reverse; align-items: center; cursor: pointer; }
     .peg::before { content: ''; position: absolute; width: 8px; height: 100%; background: #666; z-index: 0; border-radius: 4px 4px 0 0; }
-    .peg.selected { background: rgba(0, 123, 255, 0.1); border-radius: 8px; }
+    .peg.selected { background: rgba(0, 123, 255, 0.12); border-radius: 8px; }
     .disk { height: 24px; border-radius: 12px; z-index: 1; margin-bottom: 2px; transition: 0.2s; color: white; font-size: 12px; line-height: 24px; font-weight: bold; }
-    #status { font-size: 18px; font-weight: bold; color: #2e7d32; margin-top: 15px; }
+    #status { font-size: 18px; font-weight: bold; color: #2e7d32; margin-top: 15px; min-height: 24px; }
   </style>
 </head>
 <body>
@@ -29,9 +35,16 @@
       <option value="4" selected>4</option>
       <option value="5">5</option>
       <option value="6">6</option>
+      <option value="7">7</option>
     </select>
     <button onclick="initGame()">Restart</button>
-    <span style="margin-left: 15px; font-weight: bold;">Moves: <span id="moves">0</span></span>
+    <button id="autoBtn" onclick="startAutoSolve()">Auto-Solve</button>
+  </div>
+
+  <div class="stats">
+    <span>Moves: <span id="moves">0</span></span>
+    <span>Min Moves: <span id="minMoves">9</span></span>
+    <span>Time: <span id="timer">00:00</span></span>
   </div>
 
   <div class="game-board">
@@ -48,24 +61,61 @@
     let selectedPeg = null;
     let moves = 0;
     let totalDisks = 4;
-    const colors = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#6d597a', '#b56576'];
+    let timerInterval = null;
+    let seconds = 0;
+    let isAutoSolving = false;
+    let autoTimeouts = [];
+    const colors = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#6d597a', '#b56576', '#e76f51'];
+
+    function getMinMoves4(n) {
+      if (n === 0) return 0;
+      if (n === 1) return 1;
+      let min = Infinity;
+      for (let k = 1; k < n; k++) {
+        let val = 2 * getMinMoves4(k) + Math.pow(2, n - k) - 1;
+        if (val < min) min = val;
+      }
+      return min;
+    }
 
     function initGame() {
+      autoTimeouts.forEach(t => clearTimeout(t));
+      autoTimeouts = [];
+      isAutoSolving = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      seconds = 0;
+      document.getElementById('timer').innerText = '00:00';
+      document.getElementById('autoBtn').disabled = false;
+
       totalDisks = parseInt(document.getElementById('diskCount').value);
       pegs = [[], [], [], []];
       selectedPeg = null;
       moves = 0;
       document.getElementById('moves').innerText = moves;
+      document.getElementById('minMoves').innerText = getMinMoves4(totalDisks);
       document.getElementById('status').innerText = '';
+
       for (let i = totalDisks; i >= 1; i--) {
-        pegs[0].push(i);
+        pegs.at(0).push(i);
       }
       render();
     }
 
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        document.getElementById('timer').innerText = `${mins}:${secs}`;
+      }, 1000);
+    }
+
     function selectPeg(index) {
+      if (isAutoSolving) return;
       if (selectedPeg === null) {
-        if (pegs[index].length > 0) {
+        if (pegs.at(index).length > 0) {
           selectedPeg = index;
         }
       } else {
@@ -78,11 +128,14 @@
     }
 
     function moveDisk(from, to) {
-      const disk = pegs[from][pegs[from].length - 1];
-      const topDest = pegs[to][pegs[to].length - 1];
-      if (!topDest || disk < topDest) {
-        pegs[from].pop();
-        pegs[to].push(disk);
+      const fromPeg = pegs.at(from);
+      const toPeg = pegs.at(to);
+      const disk = fromPeg.at(-1);
+      const topDest = toPeg.at(-1);
+      if (disk !== undefined && (!topDest || disk < topDest)) {
+        if (!isAutoSolving) startTimer();
+        fromPeg.pop();
+        toPeg.push(disk);
         moves++;
         document.getElementById('moves').innerText = moves;
         checkWin();
@@ -90,9 +143,64 @@
     }
 
     function checkWin() {
-      if (pegs[3].length === totalDisks) {
-        document.getElementById('status').innerText = `Badhai ho! Aapne ${moves} moves mein puzzle solve kar liya!`;
+      if (pegs.at(3).length === totalDisks) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        const finalTime = document.getElementById('timer').innerText;
+        if (isAutoSolving) {
+          document.getElementById('status').innerText = `Auto-Solve complete! Total moves: ${moves}`;
+        } else {
+          document.getElementById('status').innerText = `Badhai ho! Aapne ${moves} moves aur ${finalTime} time mein puzzle solve kar liya!`;
+        }
       }
+    }
+
+    function solve3(n, from, to, aux, steps) {
+      if (n === 0) return;
+      solve3(n - 1, from, aux, to, steps);
+      steps.push([from, to]);
+      solve3(n - 1, aux, to, from, steps);
+    }
+
+    function solve4(n, from, to, aux1, aux2, steps) {
+      if (n === 0) return;
+      if (n === 1) {
+        steps.push([from, to]);
+        return;
+      }
+      let bestK = 1;
+      let min = Infinity;
+      for (let k = 1; k < n; k++) {
+        let val = 2 * getMinMoves4(k) + Math.pow(2, n - k) - 1;
+        if (val < min) {
+          min = val;
+          bestK = k;
+        }
+      }
+      solve4(bestK, from, aux1, aux2, to, steps);
+      solve3(n - bestK, from, to, aux2, steps);
+      solve4(bestK, aux1, to, from, aux2, steps);
+    }
+
+    function startAutoSolve() {
+      initGame();
+      isAutoSolving = true;
+      document.getElementById('autoBtn').disabled = true;
+      document.getElementById('status').innerText = 'Auto-Solving chal raha hai...';
+
+      let steps = [];
+      solve4(totalDisks, 0, 3, 1, 2, steps);
+
+      steps.forEach((step, idx) => {
+        const t = setTimeout(() => {
+          moveDisk(step.at(0), step.at(1));
+          render();
+          if (idx === steps.length - 1) {
+            isAutoSolving = false;
+          }
+        }, (idx + 1) * 450);
+        autoTimeouts.push(t);
+      });
     }
 
     function render() {
@@ -100,11 +208,11 @@
         const pegEl = document.getElementById(`peg-${i}`);
         pegEl.innerHTML = '';
         pegEl.className = 'peg' + (selectedPeg === i ? ' selected' : '');
-        pegs[i].forEach(disk => {
+        pegs.at(i).forEach(disk => {
           const diskEl = document.createElement('div');
           diskEl.className = 'disk';
-          diskEl.style.width = `${30 + disk * 18}px`;
-          diskEl.style.backgroundColor = colors[(disk - 1) % colors.length];
+          diskEl.style.width = `${28 + disk * 16}px`;
+          diskEl.style.backgroundColor = colors.at((disk - 1) % colors.length);
           diskEl.innerText = disk;
           pegEl.appendChild(diskEl);
         });
