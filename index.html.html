@@ -1,0 +1,455 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reve's Puzzle (4-Peg Tower of Hanoi)</title>
+  <style>
+    html {
+      background-color: #0b0d17;
+      background-image: radial-gradient(circle at top, #1b2735, #090a0f);
+      min-height: 100%;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      color: #ffffff;
+      background: transparent;
+      position: relative;
+    }
+    #galaxyCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+    h1 { color: #ffffff; margin-bottom: 5px; text-shadow: 0 0 12px #4cc9f0; }
+    p.subtitle { color: #b8c7e0; margin-top: 0; }
+    .controls { margin: 15px 0; }
+    button, select, input {
+      padding: 8px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid #4cc9f0;
+      background: #16213e;
+      color: #ffffff;
+      margin: 4px;
+    }
+    #autoBtn { background: #0072ff; border: none; font-weight: bold; }
+    .stats { font-size: 16px; font-weight: bold; margin: 12px 0; color: #a5d8ff; }
+    .stats span.item { margin: 0 12px; }
+    .board-table {
+      width: 100%;
+      max-width: 700px;
+      height: 240px;
+      margin: 20px auto;
+      border-bottom: 8px solid #4cc9f0;
+      background: rgba(255, 255, 255, 0.05);
+      border-collapse: collapse;
+    }
+    .peg-cell {
+      width: 25%;
+      vertical-align: bottom;
+      text-align: center;
+      cursor: pointer;
+      padding-bottom: 6px;
+      border-right: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+    .peg-cell:last-child { border-right: none; }
+    .peg-cell.selected { background: rgba(76, 201, 240, 0.25); }
+    .peg-label { font-size: 13px; color: #4cc9f0; font-weight: bold; margin-top: 8px; }
+    .disk {
+      height: 24px;
+      line-height: 24px;
+      margin: 4px auto;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1px solid #ffffff;
+    }
+    #status { font-size: 18px; font-weight: bold; color: #4ade80; margin-top: 15px; min-height: 24px; }
+    .info-container { max-width: 780px; margin: 35px auto 20px; text-align: left; }
+    .card {
+      background: rgba(20, 26, 46, 0.92);
+      border: 1px solid #2b3554;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #4cc9f0;
+      border-bottom: 1px solid #2b3554;
+      padding-bottom: 8px;
+      font-size: 20px;
+    }
+    .formula-box {
+      background: #090d16;
+      border-left: 4px solid #f72585;
+      padding: 12px 16px;
+      font-family: Courier, monospace;
+      font-size: 15px;
+      margin: 12px 0;
+      font-weight: bold;
+      color: #ffd166;
+    }
+    .calc-box {
+      background: #1b2642;
+      border: 1px solid #4cc9f0;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    .calc-box input { width: 70px; cursor: text; font-weight: bold; }
+    #calcResult { margin-top: 10px; font-weight: bold; color: #90e0ef; }
+    table.ref { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    table.ref th, table.ref td { border: 1px solid #2b3554; padding: 8px; text-align: center; }
+    table.ref th { background: #1b2642; color: #4cc9f0; }
+    footer { margin-top: 30px; padding: 18px; border-top: 1px solid #2b3554; color: #b8c7e0; font-size: 15px; }
+    footer strong { color: #4cc9f0; }
+  </style>
+</head>
+<body>
+
+  <canvas id="galaxyCanvas"></canvas>
+
+  <div class="content-wrapper">
+    <h1>Reve's Puzzle (4 Pegs)</h1>
+    <p class="subtitle">Move all disks from Peg 1 to Peg 4. A smaller disk must always be placed on top of a larger disk.</p>
+
+    <div class="controls">
+      <label for="diskCount">Disks: </label>
+      <select id="diskCount" onchange="resetBoard()">
+        <option value="3">3</option>
+        <option value="4" selected>4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select>
+      <button onclick="resetBoard()">Restart</button>
+      <button id="autoBtn" onclick="autoSolveNow()">Auto-Solve</button>
+    </div>
+
+    <div class="stats">
+      <span class="item">Moves: <span id="moves">0</span></span>
+      <span class="item">Min Moves: <span id="minMoves">9</span></span>
+      <span class="item">Time: <span id="timer">00:00</span></span>
+    </div>
+
+    <table class="board-table">
+      <tr>
+        <td class="peg-cell" id="cell-0" onclick="pegClick(0)">
+          <div id="peg-0">
+            <div class="disk" data-size="1" style="width:48px; background:#e63946;">1</div>
+            <div class="disk" data-size="2" style="width:64px; background:#f77f00;">2</div>
+            <div class="disk" data-size="3" style="width:80px; background:#0096c7;">3</div>
+            <div class="disk" data-size="4" style="width:96px; background:#7209b7;">4</div>
+          </div>
+          <div class="peg-label">Peg 1</div>
+        </td>
+        <td class="peg-cell" id="cell-1" onclick="pegClick(1)">
+          <div id="peg-1"></div>
+          <div class="peg-label">Peg 2</div>
+        </td>
+        <td class="peg-cell" id="cell-2" onclick="pegClick(2)">
+          <div id="peg-2"></div>
+          <div class="peg-label">Peg 3</div>
+        </td>
+        <td class="peg-cell" id="cell-3" onclick="pegClick(3)">
+          <div id="peg-3"></div>
+          <div class="peg-label">Peg 4</div>
+        </td>
+      </tr>
+    </table>
+
+    <div id="status">Click Peg 1 to pick up the top disk.</div>
+
+    <div class="info-container">
+      <div class="card">
+        <h2>History of Reve's Puzzle</h2>
+        <p><strong>Reve's Puzzle</strong> was introduced by the famous English mathematician and puzzle creator <strong>Henry Ernest Dudeney</strong> in his <strong>1907</strong> book <em>"The Canterbury Puzzles"</em>.</p>
+        <p>In this story, one of the Canterbury pilgrims, <strong>"The Reeve"</strong>, challenges the other travelers to move a stack of different-sized cheeses (disks) arranged on 4 stools (pegs) from the first stool to the fourth stool, without ever placing a larger cheese on top of a smaller one.</p>
+        <p>This is a 4-peg extension of the classic 3-peg <strong>Tower of Hanoi</strong> (created by Édouard Lucas in 1883). For over 100 years, its optimal formula remained only a conjecture, until <strong>Thierry Bousch</strong> mathematically proved it in <strong>2014</strong>.</p>
+      </div>
+
+      <div class="card">
+        <h2>Mathematical Calculation (Frame–Stewart Algorithm)</h2>
+        <p>While the classic 3-peg Tower of Hanoi has a simple minimum-moves formula (<strong>2<sup>n</sup> - 1</strong>), the 4-peg Reve's Puzzle requires fewer moves because an extra peg is available to assist.</p>
+        <p>To solve this optimally, the <strong>Frame–Stewart Algorithm</strong> (1941) is used:</p>
+        <div class="formula-box">
+          T(n, 4) = min ( 2 * T(k, 4) + 2^(n - k) - 1 )
+        </div>
+        <ul>
+          <li><strong>Step 1:</strong> Move the top <em>k</em> disks onto an intermediate peg using all 4 pegs (<code>T(k, 4)</code> moves).</li>
+          <li><strong>Step 2:</strong> Move the remaining <em>n - k</em> larger disks to the destination peg using 3 pegs (<code>2^(n-k) - 1</code> moves).</li>
+          <li><strong>Step 3:</strong> Move the <em>k</em> disks from the intermediate peg onto the destination peg using all 4 pegs (<code>T(k, 4)</code> moves).</li>
+        </ul>
+
+        <div class="calc-box">
+          <strong>Interactive Minimum Moves Calculator:</strong><br><br>
+          <label for="calcN">Enter number of disks (n) (1 - 15): </label>
+          <input type="number" id="calcN" value="8" min="1" max="15" oninput="calcMath()">
+          <div id="calcResult">4-Peg Minimum Moves: 33 (Best split k = 4) | 3-Peg would take: 255 moves</div>
+        </div>
+
+        <table class="ref">
+          <thead>
+            <tr>
+              <th>Disks (n)</th>
+              <th>3-Peg Tower of Hanoi (2^n - 1)</th>
+              <th>4-Peg Reve's Puzzle (Min Moves)</th>
+              <th>Best Split (k)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>1</td><td><strong>1</strong></td><td>1</td></tr>
+            <tr><td>2</td><td>3</td><td><strong>3</strong></td><td>1</td></tr>
+            <tr><td>3</td><td>7</td><td><strong>5</strong></td><td>1</td></tr>
+            <tr><td>4</td><td>15</td><td><strong>9</strong></td><td>2</td></tr>
+            <tr><td>5</td><td>31</td><td><strong>13</strong></td><td>2</td></tr>
+            <tr><td>6</td><td>63</td><td><strong>17</strong></td><td>3</td></tr>
+            <tr><td>7</td><td>127</td><td><strong>25</strong></td><td>3</td></tr>
+            <tr><td>8</td><td>255</td><td><strong>33</strong></td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      Made by <strong>Samarth, Ayushman Singh</strong>
+    </footer>
+  </div>
+
+  <script>
+    var selectedPeg = -1;
+    var moves = 0;
+    var totalDisks = 4;
+    var seconds = 0;
+    var timerId = null;
+    var autoRunId = null;
+    var busy = false;
+
+    function minMoves4(n) {
+      if (n === 1) return 1;
+      if (n === 2) return 3;
+      if (n === 3) return 5;
+      if (n === 4) return 9;
+      if (n === 5) return 13;
+      if (n === 6) return 17;
+      if (n === 7) return 25;
+      if (n === 8) return 33;
+      if (n === 9) return 41;
+      if (n === 10) return 49;
+      if (n === 11) return 65;
+      if (n === 12) return 81;
+      if (n === 13) return 97;
+      if (n === 14) return 113;
+      if (n === 15) return 129;
+      return 161;
+    }
+
+    function bestSplit(n) {
+      if (n === 1 || n === 2 || n === 3) return 1;
+      if (n === 4 || n === 5) return 2;
+      if (n === 6 || n === 7) return 3;
+      return 4;
+    }
+
+    function pad2(num) {
+      var s = '0' + num;
+      return s.slice(-2);
+    }
+
+    function startClock() {
+      if (timerId !== null) return;
+      timerId = setInterval(function() {
+        seconds = seconds + 1;
+        var m = Math.floor(seconds / 60);
+        var s = seconds % 60;
+        document.getElementById('timer').innerText = pad2(m) + ':' + pad2(s);
+      }, 1000);
+    }
+
+    function resetBoard() {
+      busy = false;
+      clearInterval(timerId);
+      clearInterval(autoRunId);
+      timerId = null;
+      autoRunId = null;
+      seconds = 0;
+      moves = 0;
+      selectedPeg = -1;
+      totalDisks = parseInt(document.getElementById('diskCount').value, 10);
+      document.getElementById('timer').innerText = '00:00';
+      document.getElementById('moves').innerText = '0';
+      document.getElementById('minMoves').innerText = minMoves4(totalDisks);
+      document.getElementById('status').innerText = 'Click Peg 1 to pick up the top disk.';
+      document.getElementById('autoBtn').disabled = false;
+
+      for (var p = 0; p !== 4; p = p + 1) {
+        document.getElementById('peg-' + p).innerHTML = '';
+        document.getElementById('cell-' + p).className = 'peg-cell';
+      }
+
+      var colors = '#e63946,#f77f00,#0096c7,#7209b7,#2a9d8f,#d62828'.split(',');
+      var p0 = document.getElementById('peg-0');
+      for (var d = 1; d !== totalDisks + 1; d = d + 1) {
+        var div = document.createElement('div');
+        div.className = 'disk';
+        div.setAttribute('data-size', d);
+        div.style.width = (32 + d * 16) + 'px';
+        div.style.background = colors.slice(d - 1, d).pop();
+        div.innerText = d;
+        p0.appendChild(div);
+      }
+    }
+
+    function pegClick(idx) {
+      if (busy) return;
+      var pegDiv = document.getElementById('peg-' + idx);
+      if (selectedPeg === -1) {
+        if (pegDiv.children.length !== 0) {
+          selectedPeg = idx;
+          document.getElementById('cell-' + idx).className = 'peg-cell selected';
+          document.getElementById('status').innerText = 'Peg ' + (idx + 1) + ' selected. Click destination peg.';
+        } else {
+          document.getElementById('status').innerText = 'That peg is empty! Select a peg with disks.';
+        }
+      } else {
+        document.getElementById('cell-' + selectedPeg).className = 'peg-cell';
+        if (selectedPeg !== idx) {
+          doMove(selectedPeg, idx);
+        } else {
+          document.getElementById('status').innerText = 'Selection cancelled.';
+        }
+        selectedPeg = -1;
+      }
+    }
+
+    function doMove(from, to) {
+      var fromDiv = document.getElementById('peg-' + from);
+      var toDiv = document.getElementById('peg-' + to);
+      if (fromDiv.children.length === 0) return;
+      var topFrom = fromDiv.firstElementChild;
+      var sizeFrom = parseInt(topFrom.getAttribute('data-size'), 10);
+      var ok = true;
+      if (toDiv.children.length !== 0) {
+        var sizeTo = parseInt(toDiv.firstElementChild.getAttribute('data-size'), 10);
+        if (Math.max(sizeFrom, sizeTo) === sizeFrom) ok = false;
+      }
+      if (ok) {
+        if (!busy) startClock();
+        toDiv.insertBefore(topFrom, toDiv.firstChild);
+        moves = moves + 1;
+        document.getElementById('moves').innerText = moves;
+        if (!busy) {
+          document.getElementById('status').innerText = 'Moved disk ' + sizeFrom + ' to Peg ' + (to + 1) + '.';
+        }
+        if (document.getElementById('peg-3').children.length === totalDisks) {
+          clearInterval(timerId);
+          timerId = null;
+          var t = document.getElementById('timer').innerText;
+          document.getElementById('status').innerText = 'Congratulations! Puzzle solved in ' + moves + ' moves and ' + t + '!';
+        }
+      } else {
+        document.getElementById('status').innerText = 'Invalid move! Cannot place a larger disk on a smaller disk.';
+      }
+    }
+
+    var stepList = new Array();
+    function h3(n, f, t, a) {
+      if (n === 0) return;
+      h3(n - 1, f, a, t);
+      stepList.push(f + ',' + t);
+      h3(n - 1, a, t, f);
+    }
+    function h4(n, f, t, a1, a2) {
+      if (n === 0) return;
+      if (n === 1) { stepList.push(f + ',' + t); return; }
+      var k = bestSplit(n);
+      h4(k, f, a1, a2, t);
+      h3(n - k, f, t, a2);
+      h4(k, a1, t, f, a2);
+    }
+
+    function autoSolveNow() {
+      resetBoard();
+      busy = true;
+      document.getElementById('autoBtn').disabled = true;
+      document.getElementById('status').innerText = 'Auto-Solving in progress...';
+      stepList = new Array();
+      h4(totalDisks, 0, 3, 1, 2);
+      var idx = 0;
+      autoRunId = setInterval(function() {
+        if (idx === stepList.length) {
+          clearInterval(autoRunId);
+          autoRunId = null;
+          busy = false;
+          document.getElementById('autoBtn').disabled = false;
+          return;
+        }
+        var pair = stepList.slice(idx, idx + 1).pop().split(',');
+        doMove(parseInt(pair.shift(), 10), parseInt(pair.shift(), 10));
+        idx = idx + 1;
+      }, 450);
+    }
+
+    function calcMath() {
+      var n = parseInt(document.getElementById('calcN').value, 10);
+      var out = document.getElementById('calcResult');
+      if (isNaN(n) || n === 0 || Math.min(n, 15) !== n) {
+        out.innerText = 'Please enter a number between 1 and 15.';
+        return;
+      }
+      var m4 = minMoves4(n);
+      var m3 = Math.pow(2, n) - 1;
+      out.innerHTML = '4-Peg Minimum Moves: <span style="color:#ffd166; font-size:18px;">' + m4 + '</span> | 3-Peg would take: ' + m3 + ' moves';
+    }
+
+    var canvas = document.getElementById('galaxyCanvas');
+    var ctx = canvas.getContext('2d');
+    var stars = new Array();
+
+    function initStars() {
+      canvas.width = window.innerWidth || document.documentElement.clientWidth;
+      canvas.height = window.innerHeight || document.documentElement.clientHeight;
+      stars = new Array();
+      for (var i = 0; i !== 160; i = i + 1) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.8 + 0.6,
+          alpha: Math.random(),
+          speed: (Math.random() * 0.04) + 0.01
+        });
+      }
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = 0; i !== stars.length; i = i + 1) {
+        var st = stars.slice(i, i + 1).pop();
+        st.alpha += st.speed;
+        if (st.alpha > 1 || st.alpha < 0.2) st.speed = -st.speed;
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.abs(st.alpha).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    window.onresize = initStars;
+    initStars();
+    setInterval(drawStars, 60);
+  </script>
+</body>
+</html>
