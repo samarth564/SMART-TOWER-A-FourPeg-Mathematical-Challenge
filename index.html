@@ -358,13 +358,9 @@ Moves)</th>
         if (pegDiv.children.length !== 0) {
           selectedPeg = idx;
           document.getElementById('cell-' + idx).className = 'peg-cell selected';
-          document.getElementById('status').innerText = 'Peg ' + (idx + 1) + ' 
-
-selected. Click destination peg.';
+          document.getElementById('status').innerText = 'Peg ' + (idx + 1) + ' selected. Click destination peg.';
         } else {
-          document.getElementById('status').innerText = 'That peg is empty! Select 
-
-a peg with disks.';
+          document.getElementById('status').innerText = 'That peg is empty! Select a peg with disks.';
         }
       } else {
         document.getElementById('cell-' + selectedPeg).className = 'peg-cell';
