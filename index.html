@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>SMART TOWER – A Four-Peg Mathematical Challenge</title>
+  <title>SMART TOWER – A Four-Peg Mathematical Challenge </title>
   <style>
     html {
       background-color: #0b0d17;
@@ -66,7 +66,9 @@
     }
     .peg-cell:last-child { border-right: none; }
     .peg-cell.selected { background: rgba(76, 201, 240, 0.25); }
-    .peg-label { font-size: 13px; color: #4cc9f0; font-weight: bold; margin-top: 8px; }
+    .peg-label { font-size: 13px; color: #4cc9f0; font-weight: bold; margin-top: 
+
+8px; }
     .disk {
       height: 24px;
       line-height: 24px;
@@ -77,7 +79,9 @@
       font-weight: bold;
       border: 1px solid #ffffff;
     }
-    #status { font-size: 18px; font-weight: bold; color: #4ade80; margin-top: 15px; min-height: 24px; }
+    #status { font-size: 18px; font-weight: bold; color: #4ade80; margin-top: 15px; 
+
+min-height: 24px; }
     .info-container { max-width: 780px; margin: 35px auto 20px; text-align: left; }
     .card {
       background: rgba(20, 26, 46, 0.92);
@@ -112,10 +116,16 @@
     }
     .calc-box input { width: 70px; cursor: text; font-weight: bold; }
     #calcResult { margin-top: 10px; font-weight: bold; color: #90e0ef; }
-    table.ref { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
-    table.ref th, table.ref td { border: 1px solid #2b3554; padding: 8px; text-align: center; }
+    table.ref { width: 100%; border-collapse: collapse; margin-top: 14px; font-
+
+size: 14px; }
+    table.ref th, table.ref td { border: 1px solid #2b3554; padding: 8px; text-
+
+align: center; }
     table.ref th { background: #1b2642; color: #4cc9f0; }
-    footer { margin-top: 30px; padding: 18px; border-top: 1px solid #2b3554; color: #b8c7e0; font-size: 15px; }
+    footer { margin-top: 30px; padding: 18px; border-top: 1px solid #2b3554; color: 
+
+#b8c7e0; font-size: 15px; }
     footer strong { color: #4cc9f0; }
   </style>
 </head>
@@ -124,8 +134,10 @@
   <canvas id="galaxyCanvas"></canvas>
 
   <div class="content-wrapper">
-    <h1>SMART TOWER – A Four-Peg Mathematical Challenge</h1>
-    <p class="subtitle">Move all disks from Peg 1 to Peg 4. A smaller disk must always be placed on top of a larger disk.</p>
+    <h1>SMART TOWER – A Four-Peg Mathematical Challenge </h1>
+    <p class="subtitle">Move all disks from Peg 1 to Peg 4. A smaller disk must 
+
+always be placed on top of a larger disk.</p>
 
     <div class="controls">
       <label for="diskCount">Disks: </label>
@@ -134,6 +146,7 @@
         <option value="4" selected>4</option>
         <option value="5">5</option>
         <option value="6">6</option>
+<option value="7">7</option>
       </select>
       <button onclick="resetBoard()">Restart</button>
       <button id="autoBtn" onclick="autoSolveNow()">Auto-Solve</button>
@@ -149,10 +162,18 @@
       <tr>
         <td class="peg-cell" id="cell-0" onclick="pegClick(0)">
           <div id="peg-0">
-            <div class="disk" data-size="1" style="width:48px; background:#e63946;">1</div>
-            <div class="disk" data-size="2" style="width:64px; background:#f77f00;">2</div>
-            <div class="disk" data-size="3" style="width:80px; background:#0096c7;">3</div>
-            <div class="disk" data-size="4" style="width:96px; background:#7209b7;">4</div>
+            <div class="disk" data-size="1" style="width:48px; 
+
+background:#e63946;">1</div>
+            <div class="disk" data-size="2" style="width:64px; 
+
+background:#f77f00;">2</div>
+            <div class="disk" data-size="3" style="width:80px; 
+
+background:#0096c7;">3</div>
+            <div class="disk" data-size="4" style="width:96px; 
+
+background:#7209b7;">4</div>
           </div>
           <div class="peg-label">Peg 1</div>
         </td>
@@ -174,31 +195,46 @@
     <div id="status">Click Peg 1 to pick up the top disk.</div>
 
     <div class="info-container">
-      <div class="card">
-        <h2>History of Reve's Puzzle</h2>
-        <p><strong>Reve's Puzzle</strong> was introduced by the famous English mathematician and puzzle creator <strong>Henry Ernest Dudeney</strong> in his <strong>1907</strong> book <em>"The Canterbury Puzzles"</em>.</p>
-        <p>In this story, one of the Canterbury pilgrims, <strong>"The Reeve"</strong>, challenges the other travelers to move a stack of different-sized cheeses (disks) arranged on 4 stools (pegs) from the first stool to the fourth stool, without ever placing a larger cheese on top of a smaller one.</p>
-        <p>This is a 4-peg extension of the classic 3-peg <strong>Tower of Hanoi</strong> (created by Édouard Lucas in 1883). For over 100 years, its optimal formula remained only a conjecture, until <strong>Thierry Bousch</strong> mathematically proved it in <strong>2014</strong>.</p>
-      </div>
+      
 
       <div class="card">
-        <h2>Mathematical Calculation (Frame–Stewart Algorithm)</h2>
-        <p>While the classic 3-peg Tower of Hanoi has a simple minimum-moves formula (<strong>2<sup>n</sup> - 1</strong>), the 4-peg Reve's Puzzle requires fewer moves because an extra peg is available to assist.</p>
-        <p>To solve this optimally, the <strong>Frame–Stewart Algorithm</strong> (1941) is used:</p>
+        <h2>MATHMATICAL CALCULATION</h2>
+        <p>While the classic 3-peg Tower of Hanoi has a simple minimum-moves 
+
+formula (<strong>2<sup>n</sup> - 1</strong>), the 4-peg SMART TOWER – A Four-Peg 
+
+Mathematical Challenge requires fewer moves because an extra peg is available to 
+
+assist.</p>
+        <p>To solve this optimally, the <strong> Algorithm to Solve</strong>  is 
+
+used:</p>
         <div class="formula-box">
           T(n, 4) = min ( 2 * T(k, 4) + 2^(n - k) - 1 )
         </div>
         <ul>
-          <li><strong>Step 1:</strong> Move the top <em>k</em> disks onto an intermediate peg using all 4 pegs (<code>T(k, 4)</code> moves).</li>
-          <li><strong>Step 2:</strong> Move the remaining <em>n - k</em> larger disks to the destination peg using 3 pegs (<code>2^(n-k) - 1</code> moves).</li>
-          <li><strong>Step 3:</strong> Move the <em>k</em> disks from the intermediate peg onto the destination peg using all 4 pegs (<code>T(k, 4)</code> moves).</li>
+          <li><strong>Step 1:</strong> Move the top <em>k</em> disks onto an 
+
+intermediate peg using all 4 pegs (<code>T(k, 4)</code> moves).</li>
+          <li><strong>Step 2:</strong> Move the remaining <em>n - k</em> larger 
+
+disks to the destination peg using 3 pegs (<code>2^(n-k) - 1</code> moves).</li>
+          <li><strong>Step 3:</strong> Move the <em>k</em> disks from the 
+
+intermediate peg onto the destination peg using all 4 pegs (<code>T(k, 4)</code> 
+
+moves).</li>
         </ul>
 
         <div class="calc-box">
           <strong>Interactive Minimum Moves Calculator:</strong><br><br>
           <label for="calcN">Enter number of disks (n) (1 - 15): </label>
-          <input type="number" id="calcN" value="8" min="1" max="15" oninput="calcMath()">
-          <div id="calcResult">4-Peg Minimum Moves: 33 (Best split k = 4) | 3-Peg would take: 255 moves</div>
+          <input type="number" id="calcN" value="8" min="1" max="15" 
+
+oninput="calcMath()">
+          <div id="calcResult">4-Peg Minimum Moves: 33 (Best split k = 4) | 3-Peg 
+
+would take: 255 moves</div>
         </div>
 
         <table class="ref">
@@ -206,7 +242,9 @@
             <tr>
               <th>Disks (n)</th>
               <th>3-Peg Tower of Hanoi (2^n - 1)</th>
-              <th>4-Peg Reve's Puzzle (Min Moves)</th>
+              <th>4-Peg SMART TOWER – A Four-Peg Mathematical Challenge (Min 
+
+Moves)</th>
               <th>Best Split (k)</th>
             </tr>
           </thead>
@@ -292,7 +330,9 @@
       document.getElementById('timer').innerText = '00:00';
       document.getElementById('moves').innerText = '0';
       document.getElementById('minMoves').innerText = minMoves4(totalDisks);
-      document.getElementById('status').innerText = 'Click Peg 1 to pick up the top disk.';
+      document.getElementById('status').innerText = 'Click Peg 1 to pick up the top 
+
+disk.';
       document.getElementById('autoBtn').disabled = false;
 
       for (var p = 0; p !== 4; p = p + 1) {
@@ -320,9 +360,13 @@
         if (pegDiv.children.length !== 0) {
           selectedPeg = idx;
           document.getElementById('cell-' + idx).className = 'peg-cell selected';
-          document.getElementById('status').innerText = 'Peg ' + (idx + 1) + ' selected. Click destination peg.';
+          document.getElementById('status').innerText = 'Peg ' + (idx + 1) + ' 
+
+selected. Click destination peg.';
         } else {
-          document.getElementById('status').innerText = 'That peg is empty! Select a peg with disks.';
+          document.getElementById('status').innerText = 'That peg is empty! Select 
+
+a peg with disks.';
         }
       } else {
         document.getElementById('cell-' + selectedPeg).className = 'peg-cell';
@@ -343,7 +387,9 @@
       var sizeFrom = parseInt(topFrom.getAttribute('data-size'), 10);
       var ok = true;
       if (toDiv.children.length !== 0) {
-        var sizeTo = parseInt(toDiv.firstElementChild.getAttribute('data-size'), 10);
+        var sizeTo = parseInt(toDiv.firstElementChild.getAttribute('data-size'), 
+
+10);
         if (Math.max(sizeFrom, sizeTo) === sizeFrom) ok = false;
       }
       if (ok) {
@@ -352,16 +398,22 @@
         moves = moves + 1;
         document.getElementById('moves').innerText = moves;
         if (!busy) {
-          document.getElementById('status').innerText = 'Moved disk ' + sizeFrom + ' to Peg ' + (to + 1) + '.';
+          document.getElementById('status').innerText = 'Moved disk ' + sizeFrom + 
+
+' to Peg ' + (to + 1) + '.';
         }
         if (document.getElementById('peg-3').children.length === totalDisks) {
           clearInterval(timerId);
           timerId = null;
           var t = document.getElementById('timer').innerText;
-          document.getElementById('status').innerText = 'Congratulations! Puzzle solved in ' + moves + ' moves and ' + t + '!';
+          document.getElementById('status').innerText = 'Congratulations! Puzzle 
+
+solved in ' + moves + ' moves and ' + t + '!';
         }
       } else {
-        document.getElementById('status').innerText = 'Invalid move! Cannot place a larger disk on a smaller disk.';
+        document.getElementById('status').innerText = 'Invalid move! Cannot place a 
+
+larger disk on a smaller disk.';
       }
     }
 
@@ -412,7 +464,9 @@
       }
       var m4 = minMoves4(n);
       var m3 = Math.pow(2, n) - 1;
-      out.innerHTML = '4-Peg Minimum Moves: <span style="color:#ffd166; font-size:18px;">' + m4 + '</span> | 3-Peg would take: ' + m3 + ' moves';
+      out.innerHTML = '4-Peg Minimum Moves: <span style="color:#ffd166; font-
+
+size:18px;">' + m4 + '</span> | 3-Peg would take: ' + m3 + ' moves';
     }
 
     var canvas = document.getElementById('galaxyCanvas');
@@ -440,7 +494,9 @@
         var st = stars.slice(i, i + 1).pop();
         st.alpha += st.speed;
         if (st.alpha > 1 || st.alpha < 0.2) st.speed = -st.speed;
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.abs(st.alpha).toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.abs(st.alpha).toFixed(2) + 
+
+')';
         ctx.beginPath();
         ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
         ctx.fill();
